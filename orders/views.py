@@ -31,6 +31,8 @@ from .access import (
     public_order_summary,
     submit_guest_order,
 )
+from builder.exceptions import BuildRejected
+
 from .exceptions import OrderCreationError
 from .review import CartChanged
 
@@ -206,13 +208,12 @@ def _creation_error(exc):
                 status=exc.http_status,
             )
         )
-    if isinstance(exc, (IdempotencyConflict, CartChanged)):
-        return _finish(
-            Response(
-                {"success": False, "code": exc.code, "error": exc.message},
-                status=status.HTTP_409_CONFLICT,
-            )
-        )
+    if isinstance(exc, (IdempotencyConflict, CartChanged, BuildRejected)):
+        body = {"success": False, "code": exc.code, "error": exc.message}
+        invalid = getattr(exc, "invalid", None)
+        if invalid:
+            body["invalid"] = invalid
+        return _finish(Response(body, status=status.HTTP_409_CONFLICT))
     status_code = status.HTTP_400_BAD_REQUEST
     if exc.code == "ORDER_TEMPORARILY_UNAVAILABLE":
         status_code = status.HTTP_503_SERVICE_UNAVAILABLE

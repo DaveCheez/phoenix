@@ -521,6 +521,9 @@ def _remove(request, cart):
         raise _ItemMissing() from None
     if not deleted:
         raise _ItemMissing()
+    from builder.fitting import release_unused_fitting
+
+    release_unused_fitting(cart)
     cart.save(update_fields=["updated_at"])
     return _cart_response(
         cart,
@@ -542,6 +545,9 @@ def remove_from_cart(request):
 
 def _clear(request, cart):
     cart.items.all().delete()
+    from builder.fitting import release_unused_fitting
+
+    release_unused_fitting(cart)
     cart.save(update_fields=["updated_at"])
     return _cart_response(
         cart,

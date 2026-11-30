@@ -92,6 +92,9 @@ def submit_guest_order(*, raw_token, idempotency_key, customer_fields, cart_revi
                 for_update=True,
             )
             token = require_review_token(cart_review_token)
+            from builder.checkout import assert_order_matches_build
+
+            assert_order_matches_build(cart=cart, customer=customer)
             attempt = OrderCreationAttempt(
                 guest_session=session,
                 idempotency_key=key,
@@ -109,6 +112,9 @@ def submit_guest_order(*, raw_token, idempotency_key, customer_fields, cart_revi
             attempt.order = order
             attempt.save(update_fields=["order"])
             _clear_submitted_lines(cart.id, submitted_line_ids)
+            from builder.fitting import release_unused_fitting
+
+            release_unused_fitting(cart)
             _submission_ready_to_commit()
             return order, False
     except IntegrityError as exc:
