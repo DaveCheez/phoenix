@@ -588,4 +588,5 @@ class CartOptionPricingTests(APITestCase):
             )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data["cart"]["items"]), 2)
-        self.assertLessEqual(len(captured), 8)
+        # One extra query reads the optional builder fitting. It is not per option.
+        self.assertLessEqual(len(captured), 9)

@@ -118,7 +118,14 @@ def cart_payload(cart: Cart) -> dict:
         "item_count": item_count,
         "total": money(cart_total),
         "cart_review_token": review_token_for_canonical(reviewed_lines, cart_total),
+        "builder": _builder_context(cart),
     }
+
+
+def _builder_context(cart):
+    from builder.fitting import builder_context
+
+    return builder_context(cart)
 
 
 def configuration_is_valid(item, selections=None) -> bool:

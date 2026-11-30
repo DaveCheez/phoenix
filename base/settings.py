@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "cart",
+    "builder.apps.BuilderConfig",
     "orders.apps.OrdersConfig",
     "storages",
     "store",
