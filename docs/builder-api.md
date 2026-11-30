@@ -1,7 +1,7 @@
 # Builder catalogue, quote, and basket transfer
 
-Accepted locally on 30 November 2026. Not merged. Production mapping and
-live verification are still pending. No production rows are included.
+Merged to main and not deployed. Production mapping and builder
+activation are still pending. No production rows are included.
 
 This is the contract for the van builder. Prices stay on the existing product
 and option records. The builder does not create an order and does not submit
