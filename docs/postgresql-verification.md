@@ -34,7 +34,9 @@ py -3 .\scripts\run_postgres_verification.py
 ```
 
 The runner then mounts this worktree at `/work` and that virtual environment
-at `/opt/venv`. The container command is `/opt/venv/bin/python`. The runner
+at `/opt/venv`. An empty file is mounted over `/work/.env`, so the checkout's
+local env file cannot change the suite. That host file is not read, printed,
+or modified. The container command is `/opt/venv/bin/python`. The runner
 sets `DJANGO_SETTINGS_MODULE=base.settings_postgres_tests` and
 `PHOENIX_VANZ_POSTGRES_TESTS=1`. Database passwords are placed in that
 process environment and passed to Docker as `-e NAME` / `--env NAME`. They

@@ -4,11 +4,14 @@ This does not read or print production credentials. It refuses to publish the
 database on any address other than 127.0.0.1.
 """
 
+import atexit
 import os
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -42,6 +45,7 @@ APP_DATABASE = "phoenix_vanz_pgtest"
 TEST_DATABASE = "phoenix_vanz_pgtest_django"
 CONTAINER = f"phoenix-vanz-pgtest-{os.getpid()}"
 _HIDDEN = []
+_EMPTY_ENV_DIRECTORIES = []
 
 
 def _hide(*values):
@@ -289,6 +293,27 @@ def _postgres_container_launch(port, admin_password):
     return command, process_env
 
 
+def _empty_repository_env():
+    """Return an empty file that hides the checkout .env inside the container.
+
+    Django reads that file from the mounted worktree. Leaving it visible makes
+    local contact settings fail the enquiry suite. The host file is untouched.
+    """
+    directory = Path(tempfile.mkdtemp(prefix="phoenix-vanz-empty-env-"))
+    path = directory / "repository.env"
+    path.write_text("", encoding="utf-8")
+    _EMPTY_ENV_DIRECTORIES.append(directory)
+    return path
+
+
+def _cleanup_empty_repository_env():
+    for directory in _EMPTY_ENV_DIRECTORIES:
+        shutil.rmtree(directory, ignore_errors=True)
+
+
+atexit.register(_cleanup_empty_repository_env)
+
+
 def _django_command(args, child_env, process_env):
     """Run Django with the upgraded interpreter, never the original venv."""
     image = os.environ.get("PHOENIX_VANZ_DOCKER_IMAGE", "").strip()
@@ -307,6 +332,8 @@ def _django_command(args, child_env, process_env):
             f"container:{CONTAINER}",
             "-v",
             f"{ROOT}:/work",
+            "-v",
+            f"{_empty_repository_env()}:/work/.env:ro",
             "-v",
             f"{venv}:/opt/venv",
             "-w",

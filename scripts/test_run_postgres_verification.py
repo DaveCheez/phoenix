@@ -83,6 +83,15 @@ class DockerCredentialArgumentTests(unittest.TestCase):
         self.assertNotIn("AWS_SECRET_ACCESS_KEY", process_env)
         self.assertNotIn("DATABASE_URL", process_env)
         self.assertNotIn("PGPASSWORD", process_env)
+        hidden = [
+            command[index + 1]
+            for index, item in enumerate(command[:-1])
+            if item == "-v" and str(command[index + 1]).endswith(":/work/.env:ro")
+        ]
+        self.assertEqual(len(hidden), 1)
+        source = hidden[0][: -len(":/work/.env:ro")]
+        self.assertNotEqual(Path(source).resolve(), (runner.ROOT / ".env").resolve())
+        self.assertEqual(Path(source).read_text(encoding="utf-8"), "")
 
     def test_postgres_container_arguments_omit_the_password(self):
         command, process_env = runner._postgres_container_launch(55999, PASSWORD)
