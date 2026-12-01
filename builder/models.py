@@ -151,6 +151,122 @@ class BuilderPrerequisite(models.Model):
         return f"{self.choice} needs {self.required_choice}"
 
 
+class BuilderOptionBinding(models.Model):
+    """One product option supplied by the selected vehicle context.
+
+    The row names the family dimension, the option group on one product, and
+    the exact option in that group. Another product needs its own row, even
+    when the option names match. Quote and add-build read these rows and do
+    not match labels or option ids across products.
+    """
+
+    VEHICLE = "vehicle"
+    WHEELBASE = "wheelbase"
+    ROOF = "roof"
+    DIMENSIONS = [
+        (VEHICLE, "Vehicle"),
+        (WHEELBASE, "Wheelbase"),
+        (ROOF, "Roof height"),
+    ]
+
+    family = models.ForeignKey(
+        VehicleFamily,
+        on_delete=models.CASCADE,
+        related_name="option_bindings",
+    )
+    dimension = models.CharField(max_length=20, choices=DIMENSIONS)
+    wheelbase = models.ForeignKey(
+        VehicleWheelbase,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="option_bindings",
+    )
+    roof_variant = models.ForeignKey(
+        VehicleRoofVariant,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="option_bindings",
+    )
+    option_group = models.ForeignKey(
+        "store.ProductOptionGroup",
+        on_delete=models.PROTECT,
+        related_name="builder_bindings",
+    )
+    option = models.ForeignKey(
+        "store.ProductOption",
+        on_delete=models.PROTECT,
+        related_name="builder_option_bindings",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("option_group", "family"),
+                condition=models.Q(dimension="vehicle"),
+                name="builder_option_binding_vehicle_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=("option_group", "wheelbase"),
+                condition=models.Q(dimension="wheelbase"),
+                name="builder_option_binding_wheelbase_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=("option_group", "roof_variant"),
+                condition=models.Q(dimension="roof"),
+                name="builder_option_binding_roof_uniq",
+            ),
+            models.CheckConstraint(
+                check=(
+                    models.Q(
+                        dimension="vehicle",
+                        wheelbase__isnull=True,
+                        roof_variant__isnull=True,
+                    )
+                    | models.Q(
+                        dimension="wheelbase",
+                        wheelbase__isnull=False,
+                        roof_variant__isnull=True,
+                    )
+                    | models.Q(
+                        dimension="roof",
+                        wheelbase__isnull=True,
+                        roof_variant__isnull=False,
+                    )
+                ),
+                name="builder_option_binding_dimension_shape",
+            ),
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        errors = {}
+        if self.dimension == self.VEHICLE:
+            if self.wheelbase_id or self.roof_variant_id:
+                errors["dimension"] = "A vehicle binding stands on its own."
+        elif self.dimension == self.WHEELBASE:
+            if not self.wheelbase_id or self.roof_variant_id:
+                errors["wheelbase"] = "Choose the wheelbase this option represents."
+            elif self.wheelbase.family_id != self.family_id:
+                errors["wheelbase"] = "Choose a wheelbase from this vehicle family."
+        elif self.dimension == self.ROOF:
+            if not self.roof_variant_id or self.wheelbase_id:
+                errors["roof_variant"] = "Choose the roof height this option represents."
+            elif self.roof_variant.family_id != self.family_id:
+                errors["roof_variant"] = "Choose a roof height from this vehicle family."
+        else:
+            errors["dimension"] = "Choose vehicle, wheelbase, or roof height."
+        if self.option_id and self.option_group_id and self.option.group_id != self.option_group_id:
+            errors["option"] = "Choose an option from the selected group."
+        if errors:
+            raise ValidationError(errors)
+
+    def __str__(self):
+        return f"{self.family} {self.dimension} {self.option}"
+
+
 class BuilderExclusion(models.Model):
     """An extra pair that cannot be selected together.
 

@@ -17,10 +17,12 @@ from .exceptions import BuilderError
 from .models import (
     BuilderChoice,
     BuilderExclusion,
+    BuilderOptionBinding,
     BuilderPrerequisite,
     VehicleFamily,
     VehicleWheelbase,
 )
+from .option_binding import resolve_builder_options
 
 
 _AREA_ORDER = {
@@ -143,11 +145,21 @@ def price_selection(selection, *, existing_choices=()):
         combined[slug] = choice
     _exclusions(combined.values())
     _dependencies(combined.values())
+    bindings = _bindings_for(family, requested.values())
     priced = []
     by_slug = {line["choice_slug"]: line for line in selection["lines"]}
     for choice in sorted(requested.values(), key=_choice_sort):
         incoming = by_slug[choice.slug]
-        resolved = validate_product_options(choice.product, incoming["option_ids"])
+        combined_ids, sources = resolve_builder_options(
+            product=choice.product,
+            choice_slug=choice.slug,
+            family=family,
+            wheelbase=wheelbase,
+            roof=roof,
+            supplied_ids=incoming["option_ids"],
+            bindings=bindings.get(choice.product_id, ()),
+        )
+        resolved = validate_product_options(choice.product, combined_ids)
         base = _exact_money(choice.product.price)
         options_total = _exact_money(
             sum((_exact_money(option.price_adjustment) for option in resolved), Decimal("0.00"))
@@ -160,6 +172,7 @@ def price_selection(selection, *, existing_choices=()):
                 "quantity": incoming["quantity"],
                 "option_ids": incoming["option_ids"],
                 "resolved": resolved,
+                "sources": sources,
                 "base": base,
                 "options_total": options_total,
                 "unit": unit,
@@ -369,9 +382,11 @@ def _public_line(line):
         "line_total": _money(line["line_total"]),
         "options": [
             {
+                "option_id": option.id,
                 "group_name": option.group.name,
                 "option_name": option.name,
                 "price_adjustment": _money(option.price_adjustment),
+                "source": line["sources"].get(option.id, "customer"),
             }
             for option in line["resolved"]
         ],
@@ -417,6 +432,18 @@ def _same_token(actual, presented):
     if len(actual) != len(presented):
         return False
     return hmac.compare_digest(actual, presented)
+
+
+def _bindings_for(family, choices):
+    product_ids = [choice.product_id for choice in choices]
+    grouped = {}
+    rows = BuilderOptionBinding.objects.filter(
+        family=family,
+        option_group__product_id__in=product_ids,
+    ).select_related("option", "option__group", "option_group", "wheelbase", "roof_variant")
+    for binding in rows:
+        grouped.setdefault(binding.option_group.product_id, []).append(binding)
+    return grouped
 
 
 def _choice_sort(choice):

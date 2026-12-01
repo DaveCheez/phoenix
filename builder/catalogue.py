@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 from .models import BuilderChoice, BuilderPrerequisite, VehicleFamily
+from .option_binding import resolved_dimension
 
 
 def published_catalogue():
@@ -15,7 +16,12 @@ def published_catalogue():
     choices = list(
         BuilderChoice.objects.filter(family_id__in=family_ids, published=True)
         .select_related("product")
-        .prefetch_related("wheelbases", "roof_variants", "product__option_groups__options")
+        .prefetch_related(
+            "wheelbases",
+            "roof_variants",
+            "product__option_groups__options",
+            "product__option_groups__builder_bindings",
+        )
         .order_by("display_order", "id")
     )
     prerequisites = list(
@@ -72,7 +78,7 @@ def _choice(choice, prerequisites):
         "roof_variants": [variant.slug for variant in choice.roof_variants.all()],
         "product_slug": choice.product.slug,
         "base_price": _money(choice.product.price),
-        "option_groups": _groups(choice.product),
+        "option_groups": _groups(choice.product, choice.family_id),
         "prerequisites": [
             {"group": group, "choice_slugs": slugs}
             for group, slugs in sorted(prerequisites.items())
@@ -80,7 +86,7 @@ def _choice(choice, prerequisites):
     }
 
 
-def _groups(product):
+def _groups(product, family_id):
     groups = [
         group
         for group in product.option_groups.all()
@@ -97,6 +103,7 @@ def _groups(product):
             {
                 "name": group.name,
                 "required": group.required,
+                "resolved_by": resolved_dimension(group, family_id),
                 "options": [
                     {
                         "id": option.id,

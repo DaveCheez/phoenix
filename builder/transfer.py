@@ -66,7 +66,7 @@ def add_reviewed_build(*, raw_token, idempotency_key, payload):
                     cart=cart,
                     product=line["choice"].product,
                     quantity=line["quantity"],
-                    raw_options=line["option_ids"],
+                    raw_options=[option.id for option in line["resolved"]],
                 )
                 CartItemBuild.objects.update_or_create(
                     cart_item=item,

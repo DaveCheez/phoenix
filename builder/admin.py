@@ -4,6 +4,7 @@ from .models import (
     BuildAdditionAttempt,
     BuilderChoice,
     BuilderExclusion,
+    BuilderOptionBinding,
     BuilderPrerequisite,
     CartFitting,
     CartItemBuild,
@@ -49,6 +50,13 @@ class BuilderChoiceAdmin(admin.ModelAdmin):
 class BuilderPrerequisiteAdmin(admin.ModelAdmin):
     list_display = ("choice", "group", "required_choice")
     raw_id_fields = ("choice", "required_choice")
+
+
+@admin.register(BuilderOptionBinding)
+class BuilderOptionBindingAdmin(admin.ModelAdmin):
+    list_display = ("family", "dimension", "wheelbase", "roof_variant", "option_group", "option")
+    list_filter = ("dimension", "family")
+    raw_id_fields = ("wheelbase", "roof_variant", "option_group", "option")
 
 
 @admin.register(BuilderExclusion)

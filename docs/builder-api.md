@@ -1,6 +1,7 @@
 # Builder catalogue, quote, and basket transfer
 
-Merged to main and not deployed. Production mapping and builder
+Shared vehicle, wheelbase, and roof-height options were accepted locally.
+Merged to main and not deployed. Production option bindings and builder
 activation are still pending. No production rows are included.
 
 This is the contract for the van builder. Prices stay on the existing product
@@ -35,6 +36,17 @@ option groups. Option `id` values are the same ids used by `POST /api/cart/add/`
 one of its `choice_slugs`. Groups are alternatives inside the group and
 requirements across groups.
 
+Each option group includes `resolved_by`. `null` means the customer still
+chooses that group on the product, including a required extra such as lights.
+`vehicle`, `wheelbase`, or `roof` means the builder context supplies it.
+The frontend hides those groups. It still shows the family's wheelbases and
+`roof_variants`, and it sends the selected `wheelbase` and `roof_variant`
+with the quote. It does not pick a roof height from `is_default`, the first
+option, or the illustration.
+
+`roof_variants` stays empty when that family has no roof heights. A family
+that has them requires `roof_variant` on the quote.
+
 ## Quote
 
 `POST /api/builder/quote/`
@@ -53,12 +65,27 @@ No guest bearer. This does not create a basket or an order.
 ```
 
 Omit `roof_variant` when the vehicle has none. `quantity` defaults to 1.
-Any price, total, customer, or payment field is `400 BUILD_REQUEST_INVALID`.
+`option_ids` may omit groups whose `resolved_by` is set. A supplied id that
+is the bound option is accepted and counted once. A different id for that
+group is `400 BUILD_OPTION_CONFLICT`; the request does not replace the bound
+option. Any price, total, customer, or payment field is `400
+BUILD_REQUEST_INVALID`.
 
 Success is `200` with `success`, the vehicle make, model, years, wheelbase
 label, priced `lines`, `full_total`, `currency`, and `build_review_token`.
-The token is an opaque digest of this priced selection. It is not a
-credential. `Cache-Control` is `no-store`.
+Each priced option includes the existing `group_name`, `option_name`, and
+`price_adjustment`, plus `option_id` and `source`. `source` is `vehicle`,
+`wheelbase`, `roof`, or `customer`. `customer` is an extra the request
+selected. The token is an opaque digest of this priced selection, including
+the vehicle, wheelbase, roof, and resolved option ids. It is not a
+credential. A quote for a different wheelbase or roof cannot be reused.
+`Cache-Control` is `no-store`.
+
+`400 BUILD_CONFIGURATION` means a bound group has no usable option for this
+vehicle, wheelbase, or roof, or more than one. `invalid` lists
+`choice_slug`, `group_name`, `dimension`, and `reason` (`missing`,
+`inactive`, `ambiguous`, or `invalid`). No price is confirmed. The same
+codes apply to add-build, and the basket is unchanged.
 
 `400 BUILD_NOT_AVAILABLE` means the vehicle, wheelbase, roof, or choice is
 not a published combination. `400 BUILD_DEPENDENCY` means a prerequisite is
@@ -118,10 +145,18 @@ Builder lines become normal order items. Deposit arithmetic, unpaid status,
 basket clearing, and `GET /api/orders/` stay as they are.
 
 Migration `builder.0001_builder_mapping` adds the mapping and basket-link
-tables. It inserts no products, prices, families, or choices. Existing carts
-and orders are not rewritten. There is no new payment status and no new
-setting. A basket without builder lines still checks out exactly as before,
-so this backend can be deployed before the frontend.
+tables. Migration `builder.0002_builder_option_binding` adds the empty
+option-binding table. Neither inserts products, prices, families, choices,
+or option ids. Existing carts and orders are not rewritten. There is no new
+payment status and no new setting. A basket without builder lines still
+checks out exactly as before, so this backend can be deployed before the
+frontend. The product page still requires every required group itself; the
+builder bindings are not applied there. Published choices keep working
+before any binding exists, because an unbound group stays
+customer-selected. The current frontend can stay up during that setup:
+the new catalogue and quote fields are additive, and the same option ids
+are still required. After a binding is saved, a frontend that sends a
+different option for that group receives `400 BUILD_OPTION_CONFLICT`.
 
 `seed_builder_local_demo` writes the labelled local Sprinter rows and refuses
 every database except `local-unpaid-order.sqlite3`. Do not run it in
@@ -144,6 +179,17 @@ ids.
   and the side steps. Do not copy that rule onto another family.
 - Builder exclusions: only for a pair in different mounting areas. One choice
   per area is already rejected.
+- Builder option bindings, one row per product option group and context.
+  Set the family and the dimension: `vehicle`, `wheelbase`, or `roof`.
+  A wheelbase row also selects that family's wheelbase. A roof row also
+  selects that family's roof height. The option group and the option both
+  belong to the same product. A second product with its own Vehicle,
+  Wheelbase, or Roof Height group needs its own rows, even when the names
+  match. Leave a group unbound when the customer must choose it, including
+  required extras. A product with no such group needs no row. Bind every
+  wheelbase and every roof height that a bound group offers. A gap, an
+  inactive option, or two rows for the same context makes that choice
+  unavailable instead of guessing.
 
 The accepted drawings recognise these illustration keys: `roof-retro`,
 `roof-trail`, `spare-wheel`, `wheel-carrier-ladder`, `rear-ladder`,
