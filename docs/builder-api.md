@@ -4,6 +4,10 @@ Shared vehicle, wheelbase, and roof-height options were accepted locally.
 Merged to main and not deployed. Production option bindings and builder
 activation are still pending. No production rows are included.
 
+Manual builder mapping export and import commands are implemented. There is
+no new schema migration. Nothing imports a mapping during startup or
+deployment. Production export and import have not been performed.
+
 This is the contract for the van builder. Prices stay on the existing product
 and option records. The builder does not create an order and does not submit
 one. Checkout still uses `POST /api/orders/`.
