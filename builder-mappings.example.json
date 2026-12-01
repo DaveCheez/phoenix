@@ -1,0 +1,384 @@
+{
+  "catalogue_reference": {
+    "importable": false,
+    "note": "Selectors already in the target catalogue. Not applied by the importer.",
+    "products": [
+      {
+        "groups": [
+          {
+            "name": "Finish",
+            "options": [
+              {
+                "name": "Plain",
+                "sku": ""
+              }
+            ]
+          }
+        ],
+        "slug": "shared-panel"
+      },
+      {
+        "groups": [
+          {
+            "name": "Vehicle",
+            "options": [
+              {
+                "name": "Sprinter",
+                "sku": ""
+              }
+            ]
+          },
+          {
+            "name": "Wheelbase",
+            "options": [
+              {
+                "name": "MWB",
+                "sku": ""
+              },
+              {
+                "name": "LWB",
+                "sku": ""
+              }
+            ]
+          },
+          {
+            "name": "Roof Height",
+            "options": [
+              {
+                "name": "Low roof",
+                "sku": ""
+              },
+              {
+                "name": "Medium roof",
+                "sku": ""
+              }
+            ]
+          },
+          {
+            "name": "Lights",
+            "options": [
+              {
+                "name": "Spot",
+                "sku": ""
+              }
+            ]
+          }
+        ],
+        "slug": "shared-rack"
+      },
+      {
+        "groups": [
+          {
+            "name": "Vehicle",
+            "options": [
+              {
+                "name": "Sprinter",
+                "sku": ""
+              }
+            ]
+          },
+          {
+            "name": "Wheelbase",
+            "options": [
+              {
+                "name": "MWB",
+                "sku": ""
+              },
+              {
+                "name": "LWB",
+                "sku": ""
+              }
+            ]
+          },
+          {
+            "name": "Roof Height",
+            "options": [
+              {
+                "name": "Low roof",
+                "sku": ""
+              },
+              {
+                "name": "Medium roof",
+                "sku": ""
+              }
+            ]
+          }
+        ],
+        "slug": "shared-steps"
+      }
+    ]
+  },
+  "choices": [
+    {
+      "display_order": 0,
+      "exclusions": [],
+      "illustration_key": "cargo-panel",
+      "mounting_area": "right_rear_door",
+      "prerequisites": [],
+      "product": {
+        "slug": "shared-panel"
+      },
+      "published": true,
+      "roof_variants": [],
+      "slug": "shared-panel",
+      "wheelbases": [
+        "lwb",
+        "mwb"
+      ]
+    },
+    {
+      "display_order": 0,
+      "exclusions": [],
+      "illustration_key": "roof-retro",
+      "mounting_area": "roof",
+      "prerequisites": [],
+      "product": {
+        "slug": "shared-rack"
+      },
+      "published": true,
+      "roof_variants": [],
+      "slug": "shared-rack",
+      "wheelbases": [
+        "lwb",
+        "mwb"
+      ]
+    },
+    {
+      "display_order": 0,
+      "exclusions": [],
+      "illustration_key": "steps",
+      "mounting_area": "steps",
+      "prerequisites": [],
+      "product": {
+        "slug": "shared-steps"
+      },
+      "published": true,
+      "roof_variants": [],
+      "slug": "shared-steps",
+      "wheelbases": [
+        "lwb",
+        "mwb"
+      ]
+    }
+  ],
+  "external_references": [],
+  "family": {
+    "display_order": 0,
+    "make": "Mercedes",
+    "model": "Sprinter",
+    "name": "Mercedes Sprinter",
+    "published": true,
+    "slug": "sprinter-shared",
+    "year_from": 2006,
+    "year_to": 2018
+  },
+  "kind": "phoenix_vanz_builder_mapping",
+  "notice": "LOCAL TEST EXAMPLE ONLY. Names come from the shared-option test fixture, not from production. This file is not a database backup.",
+  "option_bindings": [
+    {
+      "dimension": "roof",
+      "option": {
+        "group": "Roof Height",
+        "name": "Low roof",
+        "product": {
+          "slug": "shared-rack"
+        }
+      },
+      "option_group": {
+        "name": "Roof Height",
+        "product": {
+          "slug": "shared-rack"
+        }
+      },
+      "roof_variant": "low",
+      "wheelbase": null
+    },
+    {
+      "dimension": "roof",
+      "option": {
+        "group": "Roof Height",
+        "name": "Medium roof",
+        "product": {
+          "slug": "shared-rack"
+        }
+      },
+      "option_group": {
+        "name": "Roof Height",
+        "product": {
+          "slug": "shared-rack"
+        }
+      },
+      "roof_variant": "medium",
+      "wheelbase": null
+    },
+    {
+      "dimension": "roof",
+      "option": {
+        "group": "Roof Height",
+        "name": "Low roof",
+        "product": {
+          "slug": "shared-steps"
+        }
+      },
+      "option_group": {
+        "name": "Roof Height",
+        "product": {
+          "slug": "shared-steps"
+        }
+      },
+      "roof_variant": "low",
+      "wheelbase": null
+    },
+    {
+      "dimension": "roof",
+      "option": {
+        "group": "Roof Height",
+        "name": "Medium roof",
+        "product": {
+          "slug": "shared-steps"
+        }
+      },
+      "option_group": {
+        "name": "Roof Height",
+        "product": {
+          "slug": "shared-steps"
+        }
+      },
+      "roof_variant": "medium",
+      "wheelbase": null
+    },
+    {
+      "dimension": "vehicle",
+      "option": {
+        "group": "Vehicle",
+        "name": "Sprinter",
+        "product": {
+          "slug": "shared-rack"
+        }
+      },
+      "option_group": {
+        "name": "Vehicle",
+        "product": {
+          "slug": "shared-rack"
+        }
+      },
+      "roof_variant": null,
+      "wheelbase": null
+    },
+    {
+      "dimension": "vehicle",
+      "option": {
+        "group": "Vehicle",
+        "name": "Sprinter",
+        "product": {
+          "slug": "shared-steps"
+        }
+      },
+      "option_group": {
+        "name": "Vehicle",
+        "product": {
+          "slug": "shared-steps"
+        }
+      },
+      "roof_variant": null,
+      "wheelbase": null
+    },
+    {
+      "dimension": "wheelbase",
+      "option": {
+        "group": "Wheelbase",
+        "name": "LWB",
+        "product": {
+          "slug": "shared-rack"
+        }
+      },
+      "option_group": {
+        "name": "Wheelbase",
+        "product": {
+          "slug": "shared-rack"
+        }
+      },
+      "roof_variant": null,
+      "wheelbase": "lwb"
+    },
+    {
+      "dimension": "wheelbase",
+      "option": {
+        "group": "Wheelbase",
+        "name": "MWB",
+        "product": {
+          "slug": "shared-rack"
+        }
+      },
+      "option_group": {
+        "name": "Wheelbase",
+        "product": {
+          "slug": "shared-rack"
+        }
+      },
+      "roof_variant": null,
+      "wheelbase": "mwb"
+    },
+    {
+      "dimension": "wheelbase",
+      "option": {
+        "group": "Wheelbase",
+        "name": "LWB",
+        "product": {
+          "slug": "shared-steps"
+        }
+      },
+      "option_group": {
+        "name": "Wheelbase",
+        "product": {
+          "slug": "shared-steps"
+        }
+      },
+      "roof_variant": null,
+      "wheelbase": "lwb"
+    },
+    {
+      "dimension": "wheelbase",
+      "option": {
+        "group": "Wheelbase",
+        "name": "MWB",
+        "product": {
+          "slug": "shared-steps"
+        }
+      },
+      "option_group": {
+        "name": "Wheelbase",
+        "product": {
+          "slug": "shared-steps"
+        }
+      },
+      "roof_variant": null,
+      "wheelbase": "mwb"
+    }
+  ],
+  "roof_variants": [
+    {
+      "display_order": 10,
+      "label": "Low roof",
+      "slug": "low"
+    },
+    {
+      "display_order": 20,
+      "label": "Medium roof",
+      "slug": "medium"
+    }
+  ],
+  "version": 1,
+  "wheelbases": [
+    {
+      "code": "mwb",
+      "display_order": 10,
+      "label": "MWB"
+    },
+    {
+      "code": "lwb",
+      "display_order": 20,
+      "label": "LWB"
+    }
+  ]
+}
